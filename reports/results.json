@@ -60,10 +60,10 @@
     },
     {
       "method": "Propensity Score Matching (ATT)",
-      "estimate": 1512.0337366548042,
-      "se": 209.24000314668325,
-      "ci_low": 1088.2083523131673,
-      "ci_high": 1915.237693060499,
+      "estimate": 1918.0821102884793,
+      "se": 123.06598209359004,
+      "ci_low": 1674.019732371643,
+      "ci_high": 2153.608669790125,
       "n_treated": 281,
       "n_control": 281
     },
@@ -78,10 +78,10 @@
     },
     {
       "method": "Doubly Robust AIPW (ATT)",
-      "estimate": 1897.1140612595048,
-      "se": 156.83006285105586,
-      "ci_low": 1589.732786378282,
-      "ci_high": 2204.4953361407274,
+      "estimate": 1897.1140612595043,
+      "se": 156.8300628510558,
+      "ci_low": 1589.7327863782818,
+      "ci_high": 2204.495336140727,
       "n_treated": 291,
       "n_control": 1737
     },
@@ -96,8 +96,8 @@
     }
   ],
   "sensitivity": {
-    "e_value_point": 1.801,
-    "e_value_ci": 1.621,
+    "e_value_point": 1.976,
+    "e_value_ci": 1.871,
     "placebo_effect": -203.43,
     "placebo_p_value": 0.3775,
     "gamma_critical": 1.55

@@ -194,15 +194,24 @@ def estimate_psm_att(
 
     matched_df, m_t, m_c = _match_on_logit_ps(df, ps, caliper_sd=caliper_sd)
     pair_diffs = df.iloc[m_t]["re78"].to_numpy(dtype=float) - df.iloc[m_c]["re78"].to_numpy(dtype=float)
-    att = float(np.mean(pair_diffs))
     smd_after = compute_smd(matched_df, covariates=covariates)
 
+    # Abadie-Imbens bias correction: remove residual covariate imbalance inside matched pairs
+    cols = list(covariates)
+    controls = df[df["treat"] == 0]
+    outcome_model = Pipeline([("scaler", StandardScaler()), ("ridge", Ridge(alpha=1.0))])
+    outcome_model.fit(controls[cols].to_numpy(dtype=float), controls["re78"].to_numpy(dtype=float))
+    mu_t = outcome_model.predict(df.iloc[m_t][cols].to_numpy(dtype=float))
+    mu_c = outcome_model.predict(df.iloc[m_c][cols].to_numpy(dtype=float))
+    adjusted_diffs = pair_diffs - (mu_t - mu_c)
+    att = float(np.mean(adjusted_diffs))
+
     rng = np.random.default_rng(seed)
-    n_pairs = len(pair_diffs)
+    n_pairs = len(adjusted_diffs)
     boot_ests = np.empty(n_bootstrap, dtype=float)
     for b in range(n_bootstrap):
         sample_idx = rng.integers(0, n_pairs, size=n_pairs)
-        boot_ests[b] = float(np.mean(pair_diffs[sample_idx]))
+        boot_ests[b] = float(np.mean(adjusted_diffs[sample_idx]))
 
     result = _summarize_bootstrap(
         method="Propensity Score Matching (ATT)",

@@ -4,7 +4,7 @@
 [![Open EDA in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/GaneshArwan/causal_inference_study/blob/main/notebooks/01_eda.ipynb)
 [![Open Modeling in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/GaneshArwan/causal_inference_study/blob/main/notebooks/02_modeling.ipynb)
 
-Observational causal inference pipeline separating selection bias (`-$6,166.37` naive difference) from true job-training earnings impact (`+$1,512.03` to `+$1,976.92` causal ATT vs. `+$1,800.00` benchmark) across `2,675` units.
+Observational causal inference pipeline separating selection bias (`-$6,166.37` naive difference) from true job-training earnings impact (`+$1,877.96` to `+$1,976.92` causal ATT vs. `+$1,800.00` benchmark) across `2,675` units.
 
 ![Naive vs Causal Treatment Effect Estimates](reports/figures/effect_comparison.png)
 
@@ -36,7 +36,7 @@ flowchart LR
 | Method | Estimate | 95% CI | Sample Used |
 |--------|----------|--------|-------------|
 | Naive Difference-in-Means | `-$6,166.37` | `[-$6,806.81, -$5,525.93]` | `298` treated / `2,377` control |
-| Propensity Score Matching (ATT) | `+$1,512.03` | `[+$1,088.21, +$1,915.24]` | `281` matched pairs |
+| Propensity Score Matching (ATT, bias-corrected) | `+$1,918.08` | `[+$1,674.02, +$2,153.61]` | `281` matched pairs |
 | Inverse Probability Weighting (ATT) | `+$1,877.96` | `[+$1,078.73, +$2,595.50]` | `291` treated / `1,737` control |
 | Doubly Robust AIPW (ATT) | `+$1,897.11` | `[+$1,589.73, +$2,204.50]` | `291` treated / `1,737` control |
 | Difference-in-Differences (DiD) | `+$1,976.92` | `[+$1,782.22, +$2,171.63]` | `298` treated / `2,377` control |
@@ -48,17 +48,30 @@ flowchart LR
 | Propensity 5-Fold CV AUC-ROC | `0.869` | Precision `0.305`, Recall `0.792` at prevalence threshold |
 | Common Support Overlap | `75.8%` | `291` treated, `1,737` controls inside `[support_low, support_high]` |
 | Max `|SMD|` Before -> After PSM | `1.488 -> 0.093` | Below `0.10` balance threshold (`balanced: true`) |
-| E-Value (Point / Lower CI) | `1.801 / 1.621` | VanderWeele & Ding (2017) RR approximation |
+| E-Value (Point / Lower CI) | `1.976 / 1.871` | VanderWeele & Ding (2017) RR approximation |
 | Control Placebo Test | `-$203.43` (`p = 0.3775`) | No spurious signal inside untreated cohort |
 | Critical Rosenbaum `Gamma` | `1.55` | Evaluated on `281` independent without-replacement pairs |
 
 ![Covariate Balance Love Plot](reports/figures/covariate_balance.png)
+
+### Monte Carlo Validation (30 fresh datasets, true ATT `+$1,800`)
+
+| Method | Mean bias | RMSE | 95% CI coverage |
+|--------|-----------|------|-----------------|
+| Naive Difference-in-Means | `-$7,953` | `$7,958` | `0%` |
+| Propensity Score Matching (bias-corrected) | `-$26` | `$145` | `93%` |
+| Inverse Probability Weighting | `-$11` | `$198` | `100%` |
+| Doubly Robust AIPW | `-$46` | `$119` | `100%` |
+| Difference-in-Differences | `+$17` | `$81` | `97%` |
+
+The first run showed uncorrected matching biased by `-$337` with only `63%` coverage. Adding Abadie-Imbens bias correction inside matched pairs cut that bias to `-$26` and restored coverage to `93%`. IPW and AIPW intervals are conservative (`100%` coverage).
 
 ## Quickstart
 
 ```bash
 pip install -r requirements.txt
 python src/train.py --locale en
+python src/simulation.py --reps 30
 streamlit run app.py
 ```
 
@@ -78,13 +91,14 @@ bandit -r src app.py
 - `src/causal_engine.py` — Naive ATE, L2 propensity model, optimal 1:1 without-replacement matching (`scipy.optimize.linear_sum_assignment`), Hajek IPW with stratified bootstrap, cross-fitted Ridge AIPW with analytical EIF SE, DiD, and sensitivity suite.
 - `src/i18n.py` — `Babel` currency/decimal formatting and bilingual (`en` / `id`) message catalog.
 - `src/train.py` — CLI runner generating [results.json](reports/results.json), [causal_report.md](reports/causal_report.md), and 4 PNG figures in `reports/figures/`.
-- `app.py` — Interactive Streamlit explorer ([Live Demo](https://causal-inference-study.streamlit.app/)) with live caliper slider, bootstrap control, dynamic plots, and English/Indonesian toggle.
+- `app.py` — Interactive Streamlit explorer ([Live Demo](https://causal-inference-study.streamlit.app/)) with five tabs (Summary, Estimates, Balance & Overlap, Robustness, Data & Method), cached runs, CSV/JSON downloads, caliper and bootstrap controls, and an English/Indonesian toggle.
+- `src/simulation.py` — Monte Carlo validation of every estimator against the known true effect ([simulation.json](reports/simulation.json)).
 - `notebooks/01_eda.ipynb` & `notebooks/02_modeling.ipynb` — Colab-ready exploratory and modeling notebooks.
 - `docs/blog_post.md` — Plain-language methodology write-up.
-- `tests/test_causal_study.py` — `11` unit and end-to-end integration tests.
+- `tests/test_causal_study.py` — `13` unit, Monte Carlo, Streamlit `AppTest`, and end-to-end integration tests.
 
 ## Methodology & Limitations
 
 - **Structural assumptions:** Matching, IPW, and AIPW rely on conditional ignorability (no unmeasured confounders jointly affecting enrollment and 1978 earnings), positivity (`75.8%` common support), and SUTVA (no spillover between workers). Difference-in-Differences additionally assumes parallel counterfactual earnings trends between 1975 and 1978.
 - **Target estimand:** Caliper matching covers `281` of `298` treated units (`94.3%`) and common-support weighting excludes `24.2%` of extreme-propensity observations; estimates apply to the matched / common-support treated subpopulation (ATT), not necessarily the entire labor force.
-- **Unobserved shocks:** Sensitivity analysis (`Gamma = 1.55`, `E-value = 1.801`) indicates moderate resilience, but unmeasured time-varying shocks such as local hiring surges or personal health events cannot be ruled out from observational records alone.
+- **Unobserved shocks:** Sensitivity analysis (`Gamma = 1.55`, `E-value = 1.976`) indicates moderate resilience, but unmeasured time-varying shocks such as local hiring surges or personal health events cannot be ruled out from observational records alone.

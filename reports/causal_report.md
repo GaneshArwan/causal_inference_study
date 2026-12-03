@@ -7,7 +7,7 @@ After controlling for baseline covariates via Propensity Score Matching, IPW, Do
 
 - **Sample size:** 2675 units (298 treated, 2377 controls)
 - **Naive Difference-in-Means:** -6,166.37 (95% CI: -6,806.81 to -5,525.93)
-- **Propensity Score Matching (ATT):** 1,512.03 (95% CI: 1,088.21 to 1,915.24)
+- **Propensity Score Matching (ATT):** 1,918.08 (95% CI: 1,674.02 to 2,153.61)
 - **Inverse Probability Weighting (ATT):** 1,877.96 (95% CI: 1,078.73 to 2,595.50)
 - **Doubly Robust AIPW (ATT):** 1,897.11 (95% CI: 1,589.73 to 2,204.50)
 - **Difference-in-Differences (DiD):** 1,976.92 (95% CI: 1,782.22 to 2,171.63)
@@ -19,7 +19,7 @@ After controlling for baseline covariates via Propensity Score Matching, IPW, Do
 - **Balance Status:** Post-matching covariate balance achieved (max |SMD| <= 0.10).
 
 ## Sensitivity & Robustness Analysis
-- **E-Value (Point / Lower CI):** 1.801 / 1.621
+- **E-Value (Point / Lower CI):** 1.976 / 1.871
 - **Placebo Test (Controls Only):** -203.43 (p = 0.3775)
 - **Critical Rosenbaum Gamma (p > 0.05):** 1.55
 

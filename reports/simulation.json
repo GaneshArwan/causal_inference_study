@@ -1,0 +1,49 @@
+{
+  "n_reps_requested": 30,
+  "n_reps_completed": 30,
+  "n_samples": 2675,
+  "n_bootstrap": 100,
+  "true_att": 1800.0,
+  "methods": [
+    {
+      "method": "Naive Difference-in-Means",
+      "mean_estimate": -6152.57662334895,
+      "bias": -7952.57662334895,
+      "rmse": 7957.956791412008,
+      "coverage": 0.0,
+      "n_runs": 30
+    },
+    {
+      "method": "Propensity Score Matching (ATT)",
+      "mean_estimate": 1774.4541953414116,
+      "bias": -25.545804658588395,
+      "rmse": 145.20687455494772,
+      "coverage": 0.9333333333333333,
+      "n_runs": 30
+    },
+    {
+      "method": "Inverse Probability Weighting (ATT)",
+      "mean_estimate": 1789.2892284186541,
+      "bias": -10.710771581345853,
+      "rmse": 198.320265823352,
+      "coverage": 1.0,
+      "n_runs": 30
+    },
+    {
+      "method": "Doubly Robust AIPW (ATT)",
+      "mean_estimate": 1753.6639056172376,
+      "bias": -46.33609438276244,
+      "rmse": 119.11652296992335,
+      "coverage": 1.0,
+      "n_runs": 30
+    },
+    {
+      "method": "Difference-in-Differences (DiD)",
+      "mean_estimate": 1816.8376448963925,
+      "bias": 16.837644896392476,
+      "rmse": 81.14706007187375,
+      "coverage": 0.9666666666666667,
+      "n_runs": 30
+    }
+  ]
+}

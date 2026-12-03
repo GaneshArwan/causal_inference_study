@@ -108,3 +108,29 @@ class StudyResults(BaseModel):
     covariate_balance: CovariateBalanceSummary
     estimators: List[EstimatorResult]
     sensitivity: SensitivityResult
+
+
+class SimulationMethodStats(BaseModel):
+    """Monte Carlo bias, error, and interval coverage for one estimator."""
+
+    model_config = ConfigDict(allow_inf_nan=False)
+
+    method: str
+    mean_estimate: float
+    bias: float
+    rmse: float = Field(ge=0.0)
+    coverage: float = Field(ge=0.0, le=1.0)
+    n_runs: int = Field(ge=1)
+
+
+class SimulationSummary(BaseModel):
+    """Monte Carlo validation of all estimators against a known true ATT."""
+
+    model_config = ConfigDict(allow_inf_nan=False)
+
+    n_reps_requested: int = Field(ge=1)
+    n_reps_completed: int = Field(ge=1)
+    n_samples: int = Field(ge=200)
+    n_bootstrap: int = Field(ge=50)
+    true_att: float
+    methods: List[SimulationMethodStats]

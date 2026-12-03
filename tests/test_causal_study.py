@@ -188,3 +188,30 @@ def test_end_to_end_pipeline_writes_artifacts(tmp_path: Path) -> None:
     assert "Ringkasan Eksekutif" in md_id
     assert "Keterbatasan" in md_id
     assert "Causal estimates rely on" not in md_id
+
+
+def test_monte_carlo_reports_bias_and_coverage() -> None:
+    from src.simulation import run_monte_carlo
+
+    summary = run_monte_carlo(n_reps=2, n_samples=1500, n_bootstrap=50, base_seed=7)
+    assert summary.n_reps_completed >= 1
+    assert {m.method for m in summary.methods} >= {
+        "Naive Difference-in-Means",
+        "Doubly Robust AIPW (ATT)",
+    }
+    for m in summary.methods:
+        assert 0.0 <= m.coverage <= 1.0
+        assert m.rmse >= abs(m.bias) - 1e-6
+    naive = next(m for m in summary.methods if m.method.startswith("Naive"))
+    assert naive.bias < -3000.0
+
+
+def test_streamlit_app_renders_in_both_locales() -> None:
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(PROJECT_ROOT / "app.py"), default_timeout=120).run()
+    assert not at.exception
+    assert len(at.tabs) == 5
+    at.sidebar.selectbox[0].set_value("id").run()
+    assert not at.exception
+    assert at.title[0].value.startswith("Studi Inferensi Kausal")
